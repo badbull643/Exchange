@@ -13,12 +13,91 @@ multiple socket types so
 so stores a refrence too the memeory location so
 
 
+so
 
+accpet TCP connections,
+
+support these message new ORder,cancel,cancel/replace
+
+so
+
+these are directed too the exchange so
+
+end every client an ACK/rejcet for each message, then fill reports as trades
+happen so we get the fill reports from the matching engine so that should be
+fine so
+
+
+
+
+
+i need a collection of client fd,sockaddr
+
+so the idea is a client pool but is
+
+so fore the client file descriptors how do we go about assigning them?
+since they are pretty much temporary? so
+so do i care about managing the client loop so
 
 */
-class Tcp {
+
+// define message types here,
+//
+// create a client side one aswell so
+//
+//
+
+struct Client {
+  int client_fd = -1;
+  uint64_t client_id;
+  std::vector<char> rx_buffer;
+};
+
+class ServerOrderEntry {
 public:
+  // general message function constructor should start up a server
+  ServerOrderEntry(uint16_t port) {
+    // set too 0 since we are using TCP
+    // fd = socket(AF_INET, SOCK_STREAM, 0);
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(port);
+    addr.sin_addr.s_addr = htonl(INADDR_ANY);
+  }
+  bool start() {
+    fd = socket(AF_INET, SOCK_STREAM, 0);
+    // give a reason for failures
+    if (fd == -1) {
+      std::cerr << "issue starting up connection";
+      return false;
+    }
+    rv = bind(fd, (const sockaddr *)&addr, sizeof(addr));
+    if (rv) {
+      std::cerr << "binding issue";
+      return false;
+    }
+    // use SOMAXCONN here which is 128 so better than the 64 that was prev used
+    // will scale this up eventually
+    listen(fd, SOMAXCONN);
+    // so the client fd while loop
+    // those connections are pings
+  }
+
+  bool s_close() {
+    int c = close(fd);
+    if (c == -1) {
+      std::cerr << "error closing!";
+      return false;
+    }
+    return true;
+  }
+
+  bool message() {}
+
 private:
+  int rv;
+  int fd;
+  int port;
+  sockaddr_in addr = {};
 };
 
 int main() {
