@@ -2,8 +2,10 @@
 #include <cstring>
 #include <functional>
 #include <iostream>
+#include <mutex>
 #include <netinet/in.h>
 #include <sys/socket.h>
+#include <thread>
 #include <unistd.h>
 // create the tcp structure so
 
@@ -39,14 +41,27 @@ so fore the client file descriptors how do we go about assigning them?
 since they are pretty much temporary? so
 so do i care about managing the client loop so
 
+we want a structure which can accept incoming client connections so
+
+
+create the client struct so
+for example a client sends a syn then ack etc if the connection is accpected
+then were good so
+
+handle partial reads and writes correctly and slow or disconnected clients
+without stalling other clients so
+
+a while loop is ridcoulse so
+
+if a client closes the connection so
+
+store a struct full of clients and their fds so their connections so
+
+a vector maybe ?
+//so we run this on a seperate thread so
+
+
 */
-
-// define message types here,
-//
-// create a client side one aswell so
-//
-//
-
 struct Client {
   int client_fd = -1;
   uint64_t client_id;
@@ -62,14 +77,19 @@ public:
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
     addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    ClientConn.resize(SOMAXCONN + 1);
   }
+
+  // only one thread can process this start function at a time so
   bool start() {
+    std::lock_guard<std::mutex> lock(m);
     fd = socket(AF_INET, SOCK_STREAM, 0);
     // give a reason for failures
     if (fd == -1) {
       std::cerr << "issue starting up connection";
       return false;
     }
+    // binds the
     rv = bind(fd, (const sockaddr *)&addr, sizeof(addr));
     if (rv) {
       std::cerr << "binding issue";
@@ -78,10 +98,24 @@ public:
     // use SOMAXCONN here which is 128 so better than the 64 that was prev used
     // will scale this up eventually
     listen(fd, SOMAXCONN);
-    // so the client fd while loop
-    // those connections are pings
+    // here we start up a thread so
+    //  so the client fd while loop
+    //  those connections are pings
+    std::thread connections = [&]() {
+      // the while connection here so
+      while () {
+      }
+    };
   }
 
+  bool accept_connect() {
+    std::lock_guard<std::mutex> lock(m);
+    while () {
+    }
+  }
+
+  // so accepting connections so what do i do here so?
+  //  so this closes the connection so
   bool s_close() {
     int c = close(fd);
     if (c == -1) {
@@ -98,6 +132,12 @@ private:
   int fd;
   int port;
   sockaddr_in addr = {};
+  // so the current list of clients so we wanna be able too query this list
+  // easily so \ we preallocate some size too it so we know how many
+  // filedescribtors we need so indexed via fd so
+  std::vector<Client> ClientConn;
+  std::mutex m;
+  std::thread accept;
 };
 
 int main() {
