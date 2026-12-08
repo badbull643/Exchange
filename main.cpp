@@ -76,6 +76,9 @@ from this pool just reuse the info hence should work
 will use a list for now but will implement this later sio
 
 
+----------------------
+dont change too multithread keep single thread
+
 
 */
 
