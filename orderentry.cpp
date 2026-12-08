@@ -66,6 +66,13 @@ struct Client {
   int client_fd = -1;
   uint64_t client_id;
   std::vector<char> rx_buffer;
+
+  Client(int client_fd, uint64_t client_id) {
+    this->client_fd = client_fd;
+    this->client_id = client_id;
+    // 1024 bytes atm but resize later
+    rx_buffer.resize(1024);
+  }
 };
 
 class ServerOrderEntry {
@@ -100,18 +107,33 @@ public:
     listen(fd, SOMAXCONN);
     // here we start up a thread so
     //  so the client fd while loop
-    //  those connections are pings
-    std::thread connections = [&]() {
-      // the while connection here so
-      while () {
-      }
-    };
   }
 
   bool accept_connect() {
     std::lock_guard<std::mutex> lock(m);
-    while () {
+    loop_exit = 1;
+    // the exit condition
+    // last client disconnects then loop closes and server stops?
+    //  accept connections should close when
+    //
+
+    while (loop_exit) {
+      int client_fd = accept(fd, nullptr, nullptr);
+      // the client id needs too better
+      ClientConn[client_fd] = Client(client_fd, client_counter);
+      if (client_fd == -1) {
+        // so reject the connection
+        std::cerr << "error with client connection" << '\n';
+        continue;
+      }
     }
+  }
+  // so when loop exit is called the client accpeting loop thread ends
+  void exit() {
+    std::lock_guard<std::mutex> lock(m);
+    loop_exit = 0;
+    close(fd);
+    return;
   }
 
   // so accepting connections so what do i do here so?
@@ -125,19 +147,28 @@ public:
     return true;
   }
 
-  bool message() {}
+  bool send_message() {}
+
+  bool recieve_message() {}
 
 private:
   int rv;
+  // the server fd
   int fd;
   int port;
+  int loop_exit = 0;
   sockaddr_in addr = {};
   // so the current list of clients so we wanna be able too query this list
   // easily so \ we preallocate some size too it so we know how many
   // filedescribtors we need so indexed via fd so
+  //
+  // should be indexed via client id not client fd
+  std::vector<clientaddr_in> cached_clientaddr;
   std::vector<Client> ClientConn;
+  // the shared mutex
   std::mutex m;
   std::thread accept;
+  uint64_t client_counter = 0;
 };
 
 int main() {
