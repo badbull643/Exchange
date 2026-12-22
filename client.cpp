@@ -34,11 +34,12 @@ public:
     std::cout << "connected too server" << '\n';
     return 1;
   }
-
+  // so the while loop takes CPU time so what should i do ?
   void run() {
     while (!closeconnection) {
-      // do whatever bascially
-      std::cout << "connected!";
+      std::string message;
+      std::getline(std::cin, message);
+      c_send(message);
     }
   }
 
@@ -48,7 +49,7 @@ public:
       std::perror("send issue");
       return -1;
     }
-    std::cout << "sent message" << '\n';
+    std::cout << "sent message: " << message << '\n';
     return 1;
   }
 
@@ -92,3 +93,21 @@ private:
   sockaddr_in serverAddress{};
   std::atomic<bool> closeconnection{false};
 };
+
+/*
+
+want the server client loop too persist,
+so we want a loop in which whatoooo?
+so how cn we persist this loop
+asd
+
+
+
+*/
+
+int min() {
+  ServerClient c(5555);
+  c.c_connect();
+  c.run();
+  c.disconnect();
+}

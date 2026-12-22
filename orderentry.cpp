@@ -34,7 +34,7 @@ public:
 
   int start() {
     fd = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);
-    closeServer = true;
+    closeServer = false;
     if (fd < 0) {
       std::perror("socket issue");
       return -1;
@@ -207,6 +207,6 @@ demo zone
 */
 
 int main() {
-  ServerOrderEntry server;
+  ServerOrderEntry server(5555, 128, 128);
   server.start();
 }
