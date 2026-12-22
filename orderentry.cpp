@@ -11,6 +11,7 @@
 #include <sys/socket.h>
 #include <thread>
 #include <unistd.h>
+#include <utility>
 #include <vector>
 /*
 
@@ -78,8 +79,6 @@ public:
 
     run();
 
-    close(epfd);
-    close(fd);
     return 1;
   }
 
@@ -151,7 +150,45 @@ public:
     return 1;
   }
   // so we can do a timeout on a seperate thread so
-  void close_server() { closeServer = true; }
+  int close_server() {
+    if (fd != -1) {
+      close(fd);
+      close(epfd);
+      closeServer = true;
+      fd = -1;
+      epfd = -1;
+      return 1;
+    }
+    return -1;
+  }
+
+  // the destructors
+  ~ServerOrderEntry() { close_server(); }
+
+  // the no copying
+
+  ServerOrderEntry(const ServerOrderEntry &) = delete;
+  ServerOrderEntry &operator=(const ServerOrderEntry &) = delete;
+
+  // the move constructor
+  ServerOrderEntry(ServerOrderEntry &&other) noexcept
+      : fd(std::exchange(other.fd, -1)), epfd(std::exchange(other.epfd, -1)),
+        serverAddress(other.serverAddress),
+        closeServer(other.closeServer.load()) {
+    other.closeServer.store(true);
+  }
+  // the move assignment operator
+  ServerOrderEntry &operator=(ServerOrderEntry &&other) noexcept {
+    if (this != &other) {
+      close_server();
+      fd = std::exchange(other.fd, -1);
+      epfd = std::exchange(other.epfd, -1);
+      serverAddress = other.serverAddress;
+      closeServer.store(other.closeServer.load());
+      other.closeServer.store(true);
+    }
+    return *this;
+  }
 
 private:
   int fd = -1;
@@ -163,6 +200,13 @@ private:
   int MAX_EVENTS;
 };
 
+/*
+
+demo zone
+
+*/
+
 int main() {
-  // so we wanna set up the client thingy so
+  ServerOrderEntry server;
+  server.start();
 }
