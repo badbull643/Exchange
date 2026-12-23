@@ -46,6 +46,7 @@ public:
       close(fd);
       return -1;
     }
+    // what is setsockopt
 
     if (bind(fd, (struct sockaddr *)&serverAddress, sizeof(serverAddress)) <
         0) {
@@ -203,6 +204,25 @@ private:
 /*
 
 demo zone
+ok the next thing we want too work on is designing the message protocol
+so
+
+
+the message protocol is what?
+
+so protocol could be
+
+binary based protocol
+
+simple binary encoding
+
+
+message header,
+
+fixed root block,
+
+
+
 
 */
 
