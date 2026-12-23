@@ -1,3 +1,4 @@
+#include "Message.h"
 #include <arpa/inet.h>
 #include <atomic>
 #include <cerrno>
@@ -39,10 +40,9 @@ public:
     while (!closeconnection) {
       std::string message;
       std::getline(std::cin, message);
-      c_send(message);
     }
   }
-
+  // was really a test function so
   int c_send(const std::string message) {
 
     if (send(clientSocketfd, message.data(), message.size(), 0) < 0) {
@@ -99,15 +99,10 @@ private:
 want the server client loop too persist,
 so we want a loop in which whatoooo?
 so how cn we persist this loop
-asd
 
 
+so we want too send a message over the network in this protocol so
 
 */
 
-int main() {
-  ServerClient c(5555);
-  c.c_connect();
-  c.run();
-  c.disconnect();
-}
+int main() {}
