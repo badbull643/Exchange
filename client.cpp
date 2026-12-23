@@ -105,7 +105,7 @@ asd
 
 */
 
-int min() {
+int main() {
   ServerClient c(5555);
   c.c_connect();
   c.run();
