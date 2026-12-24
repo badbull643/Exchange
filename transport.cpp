@@ -1,9 +1,9 @@
 #include "Message.h"
+#include <array>
 #include <cerrno>
 #include <cstring>
 #include <sys/socket.h>
 #include <sys/types.h>
-
 constexpr std::size_t MaxMessageSize = 64;
 
 bool send_all(int fd, const void *data, std::size_t len) {
